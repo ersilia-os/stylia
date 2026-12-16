@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0
+## 1.1.0
 
 ### Changed
 - Package restructured into small modules: `palettes` (all colour data), `formats`, `styles`, `theme`, `fonts`, `figure`, `colors.named`, `colors.categorical` and `colors.colormaps`. Old import paths (`stylia.config`, `stylia.vars`, `stylia.colors.colors`) still work.

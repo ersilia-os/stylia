@@ -1,6 +1,6 @@
 [project]
 name = "stylia"
-version = "2.0.0"
+version = "1.1.0"
 description = "Publication-ready matplotlib figure styles for scientific articles and slides"
 authors = [{ name = "Miquel Duran-Frigola", email = "miquel@ersilia.io" }]
 license = "MIT"
