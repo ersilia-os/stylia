@@ -15,6 +15,7 @@
 - `AxisManager` works for 1×N and N×1 grids, and `axs[i, j]` followed by `axs.next()` now continues from the right panel.
 - `save_figure` honours `pad`, accepts `fig=`, `dpi=` and any `savefig` keyword, and saves the intended figure.
 - `FadingColormap()` without arguments consistently uses `crimson`.
+- Error bars drawn by `ax.bar` and `ax.barh` now use the style's foreground colour (plum in the `ersilia` style) instead of Matplotlib's fixed black. Pass `ecolor=` to override.
 
 ### Added
 - `stylia.context(format=..., style=...)`, `stylia.reset()` and `stylia.use()`.

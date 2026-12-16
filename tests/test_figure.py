@@ -1,3 +1,6 @@
+import pickle
+
+import matplotlib as mpl
 import pytest
 
 import stylia
@@ -57,3 +60,24 @@ def test_save_figure_targets_given_figure(tmp_path):
     assert out.exists() and out.stat().st_size > 0
     stylia.save_figure(tmp_path / "current.pdf")
     assert (tmp_path / "current.pdf").exists()
+
+
+@pytest.mark.parametrize("style, expected", [("ersilia", "#50285a"), ("article", "#000000")])
+def test_bar_error_bars_follow_style(style, expected):
+    with stylia.context(style=style):
+        _, axs = stylia.create_figure(1, 2)
+    bars = axs[0].bar(["a", "b"], [1, 2], yerr=[0.1, 0.2])
+    hbars = axs[1].barh(["a", "b"], [1, 2], xerr=[0.1, 0.2])
+    for container in (bars, hbars):
+        line = container.errorbar.lines[2][0]
+        assert mpl.colors.to_hex(line.get_color()[0]) == expected
+    red = axs[0].bar(["c"], [1], yerr=[0.1], ecolor="red")
+    assert mpl.colors.to_hex(red.errorbar.lines[2][0].get_color()[0]) == "#ff0000"
+
+
+@pytest.mark.filterwarnings("ignore:Pickle, copy, and deepcopy:DeprecationWarning")
+def test_styled_figure_pickles():
+    fig, axs = stylia.create_figure()
+    axs[0].bar(["a"], [1], yerr=[0.1])
+    fig2 = pickle.loads(pickle.dumps(fig))
+    fig2.axes[0].bar(["b"], [2], yerr=[0.1])

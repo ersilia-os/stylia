@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -11,12 +12,22 @@ from matplotlib.axes import Axes
 from .. import theme
 
 
+def _bar_with_ecolor(ax: Axes, *args: Any, ecolor: Any = None, **kwargs: Any) -> Any:
+    # Matplotlib hard-codes black error bars in bar()/barh() (no rcParam), so
+    # default them to the style's foreground colour instead.
+    if ecolor is None:
+        ecolor = getattr(ax, "_stylia_ecolor", "k")
+    return Axes.bar(ax, *args, ecolor=ecolor, **kwargs)
+
+
 def stylize(ax: Axes) -> Axes:
     """Apply the active stylia theme to an existing axis.
 
     Axes made with :func:`stylia.create_figure` are styled already; use this
     for axes created another way (for example ``fig.add_subplot``). Labels
-    and data are left untouched.
+    and data are left untouched. Error bars drawn by ``ax.bar`` and
+    ``ax.barh`` default to the style's foreground colour (plum in the
+    ``ersilia`` style) instead of Matplotlib's fixed black.
 
     Parameters
     ----------
@@ -38,6 +49,9 @@ def stylize(ax: Axes) -> Axes:
         spine.set_linewidth(lw)
         spine.set_color(style.fg)
     ax.tick_params(axis="both", width=lw, colors=style.fg)
+    ax._stylia_ecolor = style.fg
+    if type(ax).bar is Axes.bar:  # leave subclasses with their own bar() alone
+        ax.bar = partial(_bar_with_ecolor, ax)
     return ax
 
 
