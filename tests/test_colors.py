@@ -56,6 +56,7 @@ def test_colormap_transform(transformation, ascending):
 
 @pytest.mark.parametrize("dist", ["uniform", "normal"])
 def test_quantile_matches_sklearn(dist):
+    sklearn = pytest.importorskip("sklearn")
     sk = pytest.importorskip("sklearn.preprocessing")
     rng = np.random.default_rng(1)
     data = np.concatenate([rng.lognormal(size=3000), [1.0] * 50])
@@ -64,7 +65,9 @@ def test_quantile_matches_sklearn(dist):
         data.reshape(-1, 1)
     )
     expected = ref.transform(test.reshape(-1, 1)).ravel()
-    got = QuantileTransform(dist).fit(data).transform(test)
+    sk_version = tuple(int(v) for v in sklearn.__version__.split(".")[:2])
+    method = "averaged_inverted_cdf" if sk_version >= (1, 10) else "linear"
+    got = QuantileTransform(dist, method=method).fit(data).transform(test)
     np.testing.assert_allclose(got, expected, atol=1e-9, equal_nan=True)
 
 

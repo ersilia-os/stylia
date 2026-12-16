@@ -2,7 +2,9 @@
 
 Reimplemented here so stylia does not depend on scikit-learn for a single
 preprocessing step. Results match ``QuantileTransformer`` (dense input, no
-subsampling) to floating-point precision.
+subsampling) to floating-point precision. The default percentile method,
+``"linear"``, is the one scikit-learn used up to version 1.9 (1.10 switched to
+``"averaged_inverted_cdf"``).
 """
 
 from __future__ import annotations
@@ -25,13 +27,21 @@ class QuantileTransform:
         Target distribution.
     n_quantiles : int, optional
         Maximum number of quantiles used to estimate the empirical CDF.
+    method : str, optional
+        Percentile method passed to :func:`numpy.nanpercentile`.
     """
 
-    def __init__(self, output_distribution: str = "uniform", n_quantiles: int = 1000) -> None:
+    def __init__(
+        self,
+        output_distribution: str = "uniform",
+        n_quantiles: int = 1000,
+        method: str = "linear",
+    ) -> None:
         if output_distribution not in ("uniform", "normal"):
             raise ValueError("output_distribution must be 'uniform' or 'normal'")
         self.output_distribution = output_distribution
         self.n_quantiles = n_quantiles
+        self.method = method
 
     def fit(self, data: np.ndarray) -> QuantileTransform:
         """Estimate the quantiles of ``data``.
@@ -49,9 +59,7 @@ class QuantileTransform:
         data = np.asarray(data, dtype=float).ravel()
         n = max(1, min(self.n_quantiles, data.size))
         self.references_ = np.linspace(0, 1, n)
-        self.quantiles_ = np.nanpercentile(
-            data, self.references_ * 100, method="averaged_inverted_cdf"
-        )
+        self.quantiles_ = np.nanpercentile(data, self.references_ * 100, method=self.method)
         # Guard against tiny non-monotonic steps from floating-point error.
         self.quantiles_ = np.maximum.accumulate(self.quantiles_)
         return self

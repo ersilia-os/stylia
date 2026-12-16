@@ -4,7 +4,7 @@
 
 ### Changed
 - Package restructured into small modules: `palettes` (all colour data), `formats`, `styles`, `theme`, `fonts`, `figure`, `colors.named`, `colors.categorical` and `colors.colormaps`. Old import paths (`stylia.config`, `stylia.vars`, `stylia.colors.colors`) still work.
-- scikit-learn is no longer a dependency; the quantile transform used by colormaps is now implemented with NumPy and gives the same results. Dependencies are `matplotlib>=3.7` and `numpy>=1.22`.
+- scikit-learn is no longer a dependency; the quantile transform used by colormaps is now implemented with NumPy. It uses the linear percentile method of scikit-learn 1.9 and earlier; scikit-learn 1.10 changed its method, which shifted colours very slightly. Dependencies are `matplotlib>=3.7` and `numpy>=1.22`.
 - Python 3.9 or later is required.
 - Grid, tick and spine settings now live in `rcParams`, so plain Matplotlib axes get the same look.
 - `font.sans-serif` falls back to Liberation Sans, Helvetica and DejaVu Sans when Arial is unavailable.
