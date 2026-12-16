@@ -18,7 +18,7 @@ Stylia provides predefined [Matplotlib](https://matplotlib.org/) styles, color p
 pip install stylia
 ```
 
-Importing `stylia` automatically applies global Matplotlib style settings:
+Stylia depends only on Matplotlib and NumPy. Importing it applies the default format (`print`) and style (`article`) to Matplotlib:
 
 ```python
 import stylia
@@ -34,6 +34,8 @@ import stylia
 - [Categorical palettes](#categorical-palettes)
 - [Figures](#figures)
 - [Sizes and constants](#sizes-and-constants)
+- [Custom formats and styles](#custom-formats-and-styles)
+- [Using stylia without importing it](#using-stylia-without-importing-it)
 - [Tutorial notebook](#tutorial-notebook)
 
 ---
@@ -48,7 +50,17 @@ stylia.set_style("article")  # default â€” structural elements in black
 stylia.set_style("ersilia")  # structural elements in Ersilia plum
 ```
 
-Both update `matplotlib.rcParams` globally and can be changed at any point.
+Both update `matplotlib.rcParams` globally and can be changed at any point. To change them for one figure only, or to undo stylia completely:
+
+```python
+with stylia.context(format="slide", style="ersilia"):
+    fig, axs = stylia.create_figure()
+    ...
+    stylia.save_figure("talk.png")
+
+stylia.reset()  # restore Matplotlib's settings from before stylia
+stylia.use()    # apply stylia again
+```
 
 ---
 
@@ -243,7 +255,11 @@ ax.bar(groups, values, color=pal.get(len(groups)))
 stylia.save_figure("figure.pdf")
 ```
 
-`create_figure` accepts `width` and `height` as fractions of the format's base size. `axs.next()` steps through panels in order.
+`create_figure` accepts `width` and `height` as fractions of the format's base size, and passes other keyword arguments (for example `sharex=True`) to `plt.subplots`. Panels can be taken in order with `axs.next()`, by position with `axs[row, col]`, by flat index with `axs[i]`, or with `for ax in axs`.
+
+`save_figure` saves the current figure, or the one given with `fig=`, at 600 dpi by default (`dpi=` to change). Other keyword arguments go to `Figure.savefig`.
+
+For axes created outside `create_figure`, call `stylia.stylize(ax)`.
 
 ---
 
@@ -266,6 +282,57 @@ All constants resolve automatically to the correct value for the active format â
 | `LINEWIDTH_THICK` / `SLIDE_LINEWIDTH_THICK` | 1 | 1.5 | emphasis lines |
 
 Use `stylia.get_markersize()` to get the format-aware marker size at runtime (`"small"`, `"normal"`, or `"big"`).
+
+---
+
+## Custom formats and styles
+
+Formats (sizes) and styles (colours) are plain data. Register your own and select them like the built-in ones:
+
+```python
+fmt = stylia.formats.PRINT.derive("single_column", width=3.5, height_ratio=0.8)
+stylia.register_format(fmt)
+stylia.set_format("single_column")
+
+stylia.register_style(stylia.Style(
+    name="mono", fg="#333333", cycle=("#333333", "#888888"), named_palette="article",
+))
+stylia.set_style("mono")
+
+stylia.CategoricalPalette.register("brand", ["#123456", "#ABCDEF"])
+```
+
+All colour hex codes live in one place, `stylia.palettes`.
+
+---
+
+## Using stylia without importing it
+
+Stylia ships Matplotlib style sheets, so other code can use the look with Matplotlib alone (stylia must be installed). Combine one format with one style:
+
+```python
+import matplotlib.pyplot as plt
+
+plt.style.use(["stylia.mplstyle.print", "stylia.mplstyle.ersilia"])
+```
+
+All colormap presets are also registered with Matplotlib as `stylia.<name>` (and reversed as `stylia.<name>_r`). Spectral and cyclic presets are named `stylia.<name>_spectral` and `stylia.<name>_cyclic`:
+
+```python
+ax.imshow(matrix, cmap="stylia.plum")
+ax.scatter(x, y, c=z, cmap="stylia.crimson_cobalt")
+```
+
+---
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+ruff check . && ruff format --check .
+python scripts/build_styles.py   # after changing palettes, formats or styles
+```
 
 ---
 

@@ -1,18 +1,57 @@
-[tool.poetry]
+[project]
 name = "stylia"
-version = "1.0.1"
-description = "Acceptable figure styles for scientific publications"
-authors = ["Miquel Duran-Frigola <miquel@ersilia.io>"]
+version = "1.1.0"
+description = "Publication-ready matplotlib figure styles for scientific articles and slides"
+authors = [{ name = "Miquel Duran-Frigola", email = "miquel@ersilia.io" }]
 license = "MIT"
 readme = "README.md"
-packages = [{ include = "stylia" }]
-include = ["stylia/fonts/*"]
+requires-python = ">=3.9"
+dependencies = [
+    "matplotlib>=3.7",
+    "numpy>=1.22",
+]
+keywords = ["matplotlib", "plotting", "figures", "style", "scientific"]
+classifiers = [
+    "Framework :: Matplotlib",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.8"
-matplotlib = ">=3.7.1"
-scikit-learn = ">=1.2.2"
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5", "scikit-learn"]
+
+[project.urls]
+Homepage = "https://github.com/ersilia-os/stylia"
+Repository = "https://github.com/ersilia-os/stylia"
+
+[tool.poetry]
+packages = [{ include = "stylia" }]
+include = [
+    { path = "stylia/fonts/*", format = ["sdist", "wheel"] },
+    { path = "stylia/mplstyle/*.mplstyle", format = ["sdist", "wheel"] },
+    { path = "stylia/py.typed", format = ["sdist", "wheel"] },
+]
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+extend-exclude = ["notebooks", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "D"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"scripts/*" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

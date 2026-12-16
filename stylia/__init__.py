@@ -1,73 +1,134 @@
-import os
-import shutil
-import matplotlib as mpl
-import matplotlib.font_manager as _fm
+"""Stylia: publication-ready matplotlib figures for Ersilia.
 
-os.environ["LC_CTYPE"] = "en_US.UTF-8"
+Importing stylia registers its fonts and colormaps and applies the default
+theme (``"print"`` format, ``"article"`` style) to matplotlib. Use
+:func:`set_format`, :func:`set_style`, :func:`context` and :func:`reset` to
+change, scope or undo it.
+"""
 
-shutil.rmtree(mpl.get_cachedir())
+from __future__ import annotations
 
-# Register bundled fonts (Arial, Ersilia) so they work even without system install
-_fonts_dir = os.path.join(os.path.dirname(__file__), "fonts")
-if os.path.isdir(_fonts_dir):
-    for _f in os.listdir(_fonts_dir):
-        if _f.endswith((".ttf", ".otf")):
-            _fm.fontManager.addfont(os.path.join(_fonts_dir, _f))
+from typing import Any
 
-mpl.rcParams["font.family"] = "sans-serif"
-mpl.rcParams["font.sans-serif"] = "Arial"
-mpl.rcParams["pdf.fonttype"] = 42
-mpl.rcParams["ps.fonttype"] = 42
-mpl.rcParams.update({
-    "axes.grid": True,
-    "axes.axisbelow": True,
-    "figure.autolayout": True,
-    "axes.spines.top": True,
-    "axes.spines.right": True,
-})
+from . import formats, palettes, styles
+from ._deprecation import resolve as _resolve_deprecated
+from ._version import __version__
+from .colors import (
+    ArticleColors,
+    CategoricalPalette,
+    CyclicColormap,
+    DivergingColormap,
+    ErsiliaColors,
+    FadingColormap,
+    SpectralColormap,
+    register_cmaps,
+    register_named_palette,
+)
+from .figure import AxisManager, create_figure, label, save_figure, stylize
+from .fonts import register_fonts
+from .formats import Format, register_format
+from .styles import Style, register_style
+from .theme import (
+    context,
+    get_format,
+    get_format_spec,
+    get_markersize,
+    get_size,
+    get_style,
+    get_style_spec,
+    rc_params,
+    reset,
+    set_format,
+    set_style,
+    use,
+)
+from .vars import (
+    SLIDE_FONTSIZE,
+    SLIDE_FONTSIZE_BIG,
+    SLIDE_FONTSIZE_SMALL,
+    SLIDE_LINEWIDTH,
+    SLIDE_LINEWIDTH_THICK,
+    SLIDE_MARKERSIZE,
+    SLIDE_MARKERSIZE_BIG,
+    SLIDE_MARKERSIZE_SMALL,
+    SLIDE_SIZE,
+)
 
-# Apply default format (print) + style (article) settings
-from .config import _apply_settings, set_format, set_style, get_markersize, get_size
-_apply_settings()
+__all__ = [
+    "ArticleColors",
+    "AxisManager",
+    "CategoricalPalette",
+    "CyclicColormap",
+    "DivergingColormap",
+    "ErsiliaColors",
+    "FadingColormap",
+    "Format",
+    "SpectralColormap",
+    "Style",
+    "__version__",
+    "context",
+    "create_figure",
+    "formats",
+    "get_format",
+    "get_format_spec",
+    "get_markersize",
+    "get_size",
+    "get_style",
+    "get_style_spec",
+    "label",
+    "palettes",
+    "rc_params",
+    "register_cmaps",
+    "register_fonts",
+    "register_format",
+    "register_named_palette",
+    "register_style",
+    "reset",
+    "save_figure",
+    "set_format",
+    "set_style",
+    "styles",
+    "stylize",
+    "use",
+    "SLIDE_FONTSIZE",
+    "SLIDE_FONTSIZE_BIG",
+    "SLIDE_FONTSIZE_SMALL",
+    "SLIDE_LINEWIDTH",
+    "SLIDE_LINEWIDTH_THICK",
+    "SLIDE_MARKERSIZE",
+    "SLIDE_MARKERSIZE_BIG",
+    "SLIDE_MARKERSIZE_SMALL",
+    "SLIDE_SIZE",
+]
 
-from .figure import create_figure, save_figure
-from .figure.figure import label
-from .colors.colors import ArticleColors, ErsiliaColors, CategoricalPalette
-from .colors.colors import FadingColormap, SpectralColormap, DivergingColormap, CyclicColormap
-from .colors.colors import ContinuousColormap, ContinuousColorMap  # backward compat
-from .vars import *
-
-# Remove static bindings for format-sensitive names so __getattr__ can
-# resolve them dynamically whenever set_format() changes the active format.
-import sys as _sys
-for _n in (
-    "SIZE",
-    "FONTSIZE_SMALL", "FONTSIZE", "FONTSIZE_BIG",
-    "MARKERSIZE_SMALL", "MARKERSIZE", "MARKERSIZE_BIG",
-    "LINEWIDTH", "LINEWIDTH_THICK",
-):
-    try:
-        delattr(_sys.modules[__name__], _n)
-    except AttributeError:
-        pass
-del _sys, _n
+# Constants that follow the active format: attribute name -> Format field.
+_DYNAMIC = {
+    "SIZE": "width",
+    "FONTSIZE_SMALL": "fontsize_small",
+    "FONTSIZE": "fontsize",
+    "FONTSIZE_BIG": "fontsize_big",
+    "MARKERSIZE_SMALL": "markersize_small",
+    "MARKERSIZE": "markersize",
+    "MARKERSIZE_BIG": "markersize_big",
+    "LINEWIDTH": "linewidth",
+    "LINEWIDTH_THICK": "linewidth_thick",
+}
 
 
-def __getattr__(name):
+def __getattr__(name: str) -> Any:
+    if name in _DYNAMIC:
+        return getattr(get_format_spec(), _DYNAMIC[name])
     if name == "NamedColors":
-        from .config import get_named_colors_class
+        from .theme import get_named_colors_class
+
         return get_named_colors_class()
-    if name == "SIZE":
-        from .config import get_size
-        return get_size()
-    if name in ("FONTSIZE_SMALL", "FONTSIZE", "FONTSIZE_BIG",
-                "LINEWIDTH", "LINEWIDTH_THICK"):
-        from .config import get_format
-        from . import vars as _v
-        prefix = "SLIDE_" if get_format() == "slide" else ""
-        return getattr(_v, prefix + name)
-    if name in ("MARKERSIZE_SMALL", "MARKERSIZE", "MARKERSIZE_BIG"):
-        from .config import get_markersize
-        tier = {"MARKERSIZE_SMALL": "small", "MARKERSIZE": "normal", "MARKERSIZE_BIG": "big"}[name]
-        return get_markersize(tier)
-    raise AttributeError(f"module 'stylia' has no attribute {name!r}")
+    return _resolve_deprecated(name, __name__)
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(_DYNAMIC) | {"NamedColors"})
+
+
+register_fonts()
+register_cmaps()
+use()

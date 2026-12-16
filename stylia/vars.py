@@ -1,33 +1,31 @@
-# Figure size — width basis for relative figure dimensions.
-# create_figure(width=0.5) means 50% of SIZE.
-# stylia.SIZE resolves to the correct value for the active format automatically.
-SIZE = 7.09        # print format (Nature two-column width, inches)
-SLIDE_SIZE = 13.0  # slide format (wide slide width, inches)
+"""Backward-compatible constants for the built-in formats.
 
-# Font sizes — print format
-FONTSIZE_SMALL = 5
-FONTSIZE = 6
-FONTSIZE_BIG = 8
+These values are fixed snapshots of :data:`stylia.formats.PRINT` and
+:data:`stylia.formats.SLIDE`. Prefer ``stylia.SIZE``, ``stylia.FONTSIZE``,
+etc., which follow the active format, or ``stylia.get_format_spec()``.
+"""
 
-# Font sizes — slide format (scaled up for larger canvas)
-SLIDE_FONTSIZE_SMALL = 8
-SLIDE_FONTSIZE = 10
-SLIDE_FONTSIZE_BIG = 13
+from .formats import PRINT as _P
+from .formats import SLIDE as _S
 
-# Marker sizes — print format
-MARKERSIZE_SMALL = 5
-MARKERSIZE = 10
-MARKERSIZE_BIG = 30
+SIZE = _P.width
+SLIDE_SIZE = _S.width
 
-# Marker sizes — slide format (scaled up for larger canvas)
-SLIDE_MARKERSIZE_SMALL = 8
-SLIDE_MARKERSIZE = 15
-SLIDE_MARKERSIZE_BIG = 45
+FONTSIZE_SMALL = _P.fontsize_small
+FONTSIZE = _P.fontsize
+FONTSIZE_BIG = _P.fontsize_big
+SLIDE_FONTSIZE_SMALL = _S.fontsize_small
+SLIDE_FONTSIZE = _S.fontsize
+SLIDE_FONTSIZE_BIG = _S.fontsize_big
 
-# Line widths — print format
-LINEWIDTH = 0.5
-LINEWIDTH_THICK = 1
+MARKERSIZE_SMALL = _P.markersize_small
+MARKERSIZE = _P.markersize
+MARKERSIZE_BIG = _P.markersize_big
+SLIDE_MARKERSIZE_SMALL = _S.markersize_small
+SLIDE_MARKERSIZE = _S.markersize
+SLIDE_MARKERSIZE_BIG = _S.markersize_big
 
-# Line widths — slide format
-SLIDE_LINEWIDTH = 0.75
-SLIDE_LINEWIDTH_THICK = 1.5
+LINEWIDTH = _P.linewidth
+LINEWIDTH_THICK = _P.linewidth_thick
+SLIDE_LINEWIDTH = _S.linewidth
+SLIDE_LINEWIDTH_THICK = _S.linewidth_thick
